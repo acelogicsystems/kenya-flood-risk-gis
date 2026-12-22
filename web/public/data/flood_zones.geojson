@@ -1,0 +1,47 @@
+{
+    "type": "FeatureColletction",
+    "features": [
+        {
+            "type": "Feature",
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [34.7540, -0.0860],
+                        [34.7690, -0.0860],
+                        [34.7690, -0.0980],
+                        [34.7540, -0.0980],
+                        [34.7540, -0.0860]
+                    ]
+                ]
+            },
+            "properties": {
+                "id": "Z-001",
+                "zoneName": "Central River Floodplain",
+                "riskLevel": "High",
+                "bufferMeters": 150
+            }
+        },
+        {
+            "type": "Feature",
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [34.7380, -0.0980],
+                        [34.7550, -0.0980],
+                        [34.7550, -0.1120],
+                        [34.7380, -0.1120],
+                        [34.7380, -0.0980]
+                    ]
+                ]
+            },
+            "properties": {
+                "id": "Z-002",
+                "zoneName": "Lakeside Buffer Zone",
+                "riskLevel": "Medium",
+                "bufferMeters": 350
+            }
+        }
+    ]
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import RiskLegend from "@/components/RiskLegend";
 
 const MapView = dynamic(() => import("@/components/MapView"), {
   ssr: false,
@@ -24,6 +25,7 @@ export default function HomePage() {
       </header>
 
       <MapView/>
+      <RiskLegend/>
     </main>
   );
 }

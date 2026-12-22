@@ -1,15 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import L, { latLng } from "leaflet";
+import L, { LatLng } from "leaflet";
 import "leaflet/dist/leaflet.css";
-import type { FacilityProperties, RiskLevel } from "@/types/gis";
+import type { FacilityProperties, FloodZoneProperties, RiskLevel } from "@/types/gis";
+import { RISK_COLORS } from "@/lib/riskUtils";
 
-const RISK_COLORS: Record<RiskLevel, string> = {
-    High: "#dc2626",
-    Medium: "#f59e0b",
-    Low: "#16a34a",
-};
+
 
 export default function MapView() {
     const containerRef = useRef<HTMLDivElement | null>(null);
@@ -25,11 +22,37 @@ export default function MapView() {
             attribution: "&copy; OpenStretMap contributors",
         }).addTo(map);
 
-        fetch("/data/facilities.geojson")
-        .then((res) => res.json())
-        .then((geojson) => {
+
+        Promise.all([
+            fetch("/data/flood_zones.geojson").then((res) => res.json()),
+            fetch("/data/facilities.geojson").then((res) => res.json()),
+        ])
+        .then(([zonesData, facilitiesData]) => {
             if (isCancelled) return;
-            L.geoJSON(geojson, {
+
+            const zonesLayer = L.geoJSON(zonesData, {
+                style: (feature) => {
+                    const props = feature?.properties as FloodZoneProperties;
+                    const color = RISK_COLORS[props.risklevel];
+                    return {
+                        color,
+                        weight: 2,
+                        fillColor: color,
+                        fillOpacity: 0.25,
+                };
+            },
+        
+                onEachFeature: (feature, layer) => {
+                    const props = feature.properties as FloodZoneProperties;
+                    layer.bindPopup(
+                        `<strong>${props.zoneName}</strong><br/>` +
+                        `Risk: <b>${props.risklevel}</b><br/>` +
+                        `Buffer: ${props.bufferMeters} m`
+                    );
+                },
+            }).addTo(map);
+
+            const facilitiesLayer = L.geoJSON(facilitiesData, {
                 pointToLayer: (feature, latLng) => {
                     const props = feature.properties as FacilityProperties;
                     return L.circleMarker(latLng, {
@@ -46,14 +69,23 @@ export default function MapView() {
                     layer.bindPopup(
                         `<strong>${props.name}</strong><br/>` +
                         `Type: ${props.type}<br/>` +
-                        `Ward: ${props.ward}<br/>` +
-                        `Risk: <b>${props.riskLevel}</b><br/>` +
+                        `Ward: ${props.ward}<br/>`+
+                        `Rsik: <b>${props.riskLevel}</b><br/>` +
                         `Distance to river: ${props.distanceToRiverM} m`
                     );
                 },
             }).addTo(map);
+
+            zonesLayer.bringToBack();
+
+            L.control 
+               .layers(undefined, {
+                "Flood zones": zonesLayer,
+                "Critical Facilities": facilitiesLayer,
+               })
+               .addTo(map);
         })
-        .catch((err) => console.error("Failed to load GeoJSON:", err));
+        .catch((err) => console.error("Failed to load GIS layers:", err));
 
         return () => {
             isCancelled = true;
