@@ -1,0 +1,51 @@
+
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [34.7617, -0.0917]
+      },
+      "properties": {
+        "id": "F-001",
+        "name": "Sample Referral Hospital",
+        "type": "Hospital",
+        "ward": "Central Ward",
+        "riskLevel": "High",
+        "distanceToRiverM": 120
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [34.7450, -0.1050]
+      },
+      "properties": {
+        "id": "F-002",
+        "name": "Sample Primary School",
+        "type": "School",
+        "ward": "Lakeside Ward",
+        "riskLevel": "Medium",
+        "distanceToRiverM": 340
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [34.7780, -0.0820]
+      },
+      "properties": {
+        "id": "F-003",
+        "name": "Sample Market Center",
+        "type": "Market",
+        "ward": "East Ward",
+        "riskLevel": "Low",
+        "distanceToRiverM": 680
+      }
+    }
+  ]
+}
