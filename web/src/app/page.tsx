@@ -1,7 +1,10 @@
 "use client";
 
+import {useState} from "react";
 import dynamic from "next/dynamic";
+import FilterBar, {type RiskFilter} from "@/components/FilterBar";
 import RiskLegend from "@/components/RiskLegend";
+
 
 const MapView = dynamic(() => import("@/components/MapView"), {
   ssr: false,
@@ -13,6 +16,9 @@ const MapView = dynamic(() => import("@/components/MapView"), {
 });
 
 export default function HomePage() {
+  const [riskFilter, setRiskFilter] = useState<RiskFilter>("All");
+
+
   return (
     <main className="mx-auto max-w-6xl space-y-4 p-6">
       <header>
@@ -23,8 +29,8 @@ export default function HomePage() {
           Sample critical facilities colored by flood risk level. Click any dot for details.
         </p>
       </header>
-
-      <MapView/>
+      <FilterBar selected={riskFilter} onChange={setRiskFilter}/>
+      <MapView riskFilter={riskFilter}/>
       <RiskLegend/>
     </main>
   );

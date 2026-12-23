@@ -5,10 +5,10 @@ import L, { LatLng } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { FacilityProperties, FloodZoneProperties, RiskLevel } from "@/types/gis";
 import { RISK_COLORS } from "@/lib/riskUtils";
+import type { RiskFilter } from "./FilterBar";
 
 
-
-export default function MapView() {
+export default function MapView({ riskFilter}: { riskFilter: RiskFilter}) {
     const containerRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
@@ -31,6 +31,11 @@ export default function MapView() {
             if (isCancelled) return;
 
             const zonesLayer = L.geoJSON(zonesData, {
+                filter: (feature) => {
+                    if (riskFilter === "All") return true;
+                    const props = feature.properties as FloodZoneProperties;
+                    return props.risklevel === riskFilter;
+                },
                 style: (feature) => {
                     const props = feature?.properties as FloodZoneProperties;
                     const color = RISK_COLORS[props.risklevel];
@@ -53,6 +58,11 @@ export default function MapView() {
             }).addTo(map);
 
             const facilitiesLayer = L.geoJSON(facilitiesData, {
+                filter: (feature) => {
+                    if (riskFilter === "All") return true;
+                    const props = feature.properties as FacilityProperties;
+                    return props.riskLevel === riskFilter;
+                },
                 pointToLayer: (feature, latLng) => {
                     const props = feature.properties as FacilityProperties;
                     return L.circleMarker(latLng, {
@@ -91,7 +101,7 @@ export default function MapView() {
             isCancelled = true;
             map.remove();
         };
-    }, []);
+    }, [riskFilter]);
 
     return <div ref={containerRef} className="h-[520px] w-full rounded-xl border border-slate-300"/>;
 
