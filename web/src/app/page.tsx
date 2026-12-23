@@ -1,9 +1,12 @@
 "use client";
 
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import dynamic from "next/dynamic";
 import FilterBar, {type RiskFilter} from "@/components/FilterBar";
 import RiskLegend from "@/components/RiskLegend";
+import SummaryCards from "@/components/SummaryCards";
+import type { FacilityProperties } from "@/types/gis";
+import RiskChart from "@/components/RiskChart";
 
 
 const MapView = dynamic(() => import("@/components/MapView"), {
@@ -17,6 +20,19 @@ const MapView = dynamic(() => import("@/components/MapView"), {
 
 export default function HomePage() {
   const [riskFilter, setRiskFilter] = useState<RiskFilter>("All");
+  const [facilities, setFacilities] = useState<FacilityProperties[]>([]);
+
+  useEffect(() => {
+    fetch("/data/facilities.geojson")
+     .then((res) => res.json())
+     .then((geojson) => {
+       const rows = geojson.features.map(
+        (f: { properties: FacilityProperties }) => f.properties
+       );
+       setFacilities(rows);
+     })
+     .catch((err) => console.error("Failed to load summary data:", err));
+  }, [])
 
 
   return (
@@ -29,9 +45,12 @@ export default function HomePage() {
           Sample critical facilities colored by flood risk level. Click any dot for details.
         </p>
       </header>
+
+      <SummaryCards facilities={facilities}/>
       <FilterBar selected={riskFilter} onChange={setRiskFilter}/>
       <MapView riskFilter={riskFilter}/>
       <RiskLegend/>
+      <RiskChart facilities={facilities} />
     </main>
   );
 }
