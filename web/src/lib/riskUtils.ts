@@ -1,7 +1,7 @@
 import type { FacilityProperties, RiskLevel } from "@/types/gis";
 
 export const RISK_COLORS: Record<RiskLevel, string> = {
-    High: "dc2626",
+    High: "#dc2626",
     Medium: "#f59e0b",
     Low: "#16a34a",
 }
