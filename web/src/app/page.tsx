@@ -7,6 +7,8 @@ import RiskLegend from "@/components/RiskLegend";
 import SummaryCards from "@/components/SummaryCards";
 import type { FacilityProperties } from "@/types/gis";
 import RiskChart from "@/components/RiskChart";
+import { Download } from "lucide-react";
+import { exportFacilitiesToCsv } from "@/lib/riskUtils";
 
 
 const MapView = dynamic(() => import("@/components/MapView"), {
@@ -34,7 +36,9 @@ export default function HomePage() {
      .catch((err) => console.error("Failed to load summary data:", err));
   }, [])
 
-
+  const filteredFacilities = riskFilter === "All"
+    ? facilities
+    : facilities.filter((f) => f.riskLevel === riskFilter);
   return (
     <main className="mx-auto max-w-6xl space-y-4 p-6">
       <header>
@@ -47,7 +51,23 @@ export default function HomePage() {
       </header>
 
       <SummaryCards facilities={facilities}/>
-      <FilterBar selected={riskFilter} onChange={setRiskFilter}/>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+  <FilterBar selected={riskFilter} onChange={setRiskFilter} />
+  <button
+    type="button"
+    onClick={() =>
+      exportFacilitiesToCsv(
+        filteredFacilities,
+        `flood-risk-${riskFilter.toLowerCase()}.csv`
+      )
+     }
+    disabled={filteredFacilities.length === 0}
+    className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+  >
+    <Download className="h-4 w-4" />
+    Export CSV ({filteredFacilities.length})
+  </button>
+</div>
       <MapView riskFilter={riskFilter}/>
       <RiskLegend/>
       <RiskChart facilities={facilities} />
