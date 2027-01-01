@@ -45,3 +45,14 @@ jobs:
 
       - name: Build Next.js app
         run: npm run build
+
+  docker:
+    needs: verify
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t kenya-flood-risk-gis:ci ./web
